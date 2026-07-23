@@ -1,0 +1,18 @@
+<Solution>
+  <Folder Name="/src/" />
+  <Folder Name="/src/Final/">
+    <Project Path="src/Final/WorkoutTracker.Api/WorkoutTracker.Api.csproj" />
+    <Project Path="src/Final/WorkoutTracker.Tests/WorkoutTracker.Tests.csproj" />
+  </Folder>
+  <Folder Name="/src/Tasks/">
+    <Project Path="src/Tasks/Collections/Collections.csproj" />
+    <Project Path="src/Tasks/DatabaseFromCode/DatabaseFromCode.csproj" />
+    <Project Path="src/Tasks/DataTypes/DataTypes.csproj" />
+  </Folder>
+  <Folder Name="/src/Tasks/Http/">
+    <Project Path="src/Tasks/Http/HttpTasks.csproj" />
+  </Folder>
+  <Folder Name="/src/Tasks/OOP/">
+    <Project Path="src/Tasks/OOP/OopShapes.csproj" />
+  </Folder>
+</Solution>
