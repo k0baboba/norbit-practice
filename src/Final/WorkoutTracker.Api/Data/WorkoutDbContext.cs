@@ -3,19 +3,36 @@ using WorkoutTracker.Api.Models;
 
 namespace WorkoutTracker.Api.Data;
 
+/// <summary>
+/// Контекст базы данных приложения. Через него Entity Framework Core работает с таблицами.
+/// </summary>
 public class WorkoutDbContext : DbContext
 {
+    /// <summary>
+    /// Создаёт контекст базы данных.
+    /// </summary>
+    /// <param name="options">Параметры контекста, включая строку подключения.</param>
     public WorkoutDbContext(DbContextOptions<WorkoutDbContext> options)
         : base(options)
     {
     }
 
+    /// <summary>
+    /// Тренировочные программы.
+    /// </summary>
     public DbSet<TrainingProgram> Programs => Set<TrainingProgram>();
 
+    /// <summary>
+    /// Упражнения.
+    /// </summary>
     public DbSet<Exercise> Exercises => Set<Exercise>();
 
+    /// <summary>
+    /// Активности, то есть факты выполненных тренировок.
+    /// </summary>
     public DbSet<Activity> Activities => Set<Activity>();
 
+    /// <inheritdoc />
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.Entity<TrainingProgram>(entity =>
@@ -38,7 +55,7 @@ public class WorkoutDbContext : DbContext
         {
             entity.Property(a => a.Notes).HasMaxLength(500);
 
-            // Restrict, чтобы нельзя было удалить упражнение, по которому есть активности
+            // Поведение Restrict не даёт удалить упражнение, по которому есть активности.
             entity.HasOne(a => a.Exercise)
                   .WithMany(e => e.Activities)
                   .HasForeignKey(a => a.ExerciseId)

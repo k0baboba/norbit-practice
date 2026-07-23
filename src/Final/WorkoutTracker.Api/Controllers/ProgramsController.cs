@@ -16,6 +16,10 @@ public class ProgramsController : ControllerBase
 {
     private readonly WorkoutDbContext _db;
 
+    /// <summary>
+    /// Создаёт контроллер.
+    /// </summary>
+    /// <param name="db">Контекст базы данных.</param>
     public ProgramsController(WorkoutDbContext db)
     {
         _db = db;
@@ -111,7 +115,7 @@ public class ProgramsController : ControllerBase
             return NotFound();
         }
 
-        // нельзя удалить программу, если по её упражнениям есть активности
+        // Нельзя удалить программу, если по её упражнениям есть активности.
         var hasActivities = await _db.Activities.AnyAsync(a => a.Exercise!.ProgramId == id);
         if (hasActivities)
         {

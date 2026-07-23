@@ -3,8 +3,19 @@ using System.Text;
 
 namespace DataTypes;
 
+/// <summary>
+/// Расчёт сложных процентов по годам.
+/// </summary>
 public static class CompoundInterestCalculator
 {
+    /// <summary>
+    /// Формирует строку с расчётом накоплений по годам.
+    /// </summary>
+    /// <param name="initialDeposit">Начальный вклад, положительное число.</param>
+    /// <param name="years">Количество лет, положительное целое число.</param>
+    /// <param name="interestRate">Годовая процентная ставка, положительное число.</param>
+    /// <returns>Строка, где для каждого года указана сумма, округлённая до 2 знаков.</returns>
+    /// <exception cref="ArgumentOutOfRangeException">Любой из параметров не положителен.</exception>
     public static string Calculate(decimal initialDeposit, int years, decimal interestRate)
     {
         if (initialDeposit <= 0)
@@ -22,7 +33,7 @@ public static class CompoundInterestCalculator
             throw new ArgumentOutOfRangeException(nameof(interestRate), "Ставка должна быть больше нуля.");
         }
 
-        // для ставки 10% получится 1.1
+        // Для ставки 10% коэффициент роста равен 1.1.
         var growthFactor = 1 + interestRate / 100m;
 
         var result = new StringBuilder();
@@ -33,7 +44,7 @@ public static class CompoundInterestCalculator
             amount *= growthFactor;
             var rounded = Math.Round(amount, 2, MidpointRounding.AwayFromZero);
 
-            // InvariantCulture, чтобы разделителем была точка, как в примере задания
+            // InvariantCulture нужен, чтобы разделителем была точка, как в примере задания.
             var line = string.Format(CultureInfo.InvariantCulture, "Год {0}: {1:F2} руб.", year, rounded);
 
             if (year > 1)

@@ -2,15 +2,28 @@ using System.Text;
 
 namespace DataTypes;
 
+/// <summary>
+/// Построение ромба из символов «X» с пустым центром.
+/// </summary>
 public static class DiamondPrinter
 {
     private const char Symbol = 'X';
 
+    /// <summary>
+    /// Выводит ромб на экран.
+    /// </summary>
+    /// <param name="n">Длина диагонали, положительное нечётное число.</param>
     public static void Print(int n)
     {
         Console.WriteLine(Build(n));
     }
 
+    /// <summary>
+    /// Формирует ромб в виде строки.
+    /// </summary>
+    /// <param name="n">Длина диагонали, положительное нечётное число.</param>
+    /// <returns>Строка с изображением ромба.</returns>
+    /// <exception cref="ArgumentOutOfRangeException">Значение N не положительное или чётное.</exception>
     public static string Build(int n)
     {
         if (n <= 0)
@@ -28,10 +41,10 @@ public static class DiamondPrinter
 
         for (var row = 0; row < n; row++)
         {
-            // чем дальше строка от середины, тем ближе X к центру
+            // Чем дальше строка от середины, тем ближе символы к центру.
             var halfWidth = middle - Math.Abs(row - middle);
 
-            // строку заполняем пробелами, поэтому центр ромба остаётся пустым
+            // Строка заполняется пробелами, поэтому центр ромба остаётся пустым.
             var line = new char[n];
             Array.Fill(line, ' ');
 

@@ -9,7 +9,7 @@ namespace WorkoutTracker.Tests;
 
 public class ActivitiesControllerTests
 {
-    // на каждый тест своя база в памяти, чтобы тесты не влияли друг на друга
+    // На каждый тест создаётся своя база в памяти, чтобы тесты не влияли друг на друга.
     private static WorkoutDbContext CreateContext()
     {
         var options = new DbContextOptionsBuilder<WorkoutDbContext>()
@@ -78,7 +78,7 @@ public class ActivitiesControllerTests
 
         var controller = new ActivitiesController(db);
 
-        // 1400 + 100 больше суточного лимита 1440
+        // Сумма 1400 + 100 превышает суточный лимит 1440 минут.
         var result = await controller.Create(new CreateActivityRequest
         {
             Date = date,

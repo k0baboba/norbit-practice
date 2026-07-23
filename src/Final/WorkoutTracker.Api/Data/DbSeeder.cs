@@ -2,9 +2,15 @@ using WorkoutTracker.Api.Models;
 
 namespace WorkoutTracker.Api.Data;
 
-// заполняет базу демонстрационными данными при первом запуске
+/// <summary>
+/// Заполняет базу демонстрационными данными при первом запуске приложения.
+/// </summary>
 public static class DbSeeder
 {
+    /// <summary>
+    /// Добавляет начальные программы и упражнения, если база пуста.
+    /// </summary>
+    /// <param name="db">Контекст базы данных.</param>
     public static void Seed(WorkoutDbContext db)
     {
         if (db.Programs.Any())

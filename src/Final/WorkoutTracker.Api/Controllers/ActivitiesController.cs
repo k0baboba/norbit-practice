@@ -14,11 +14,15 @@ namespace WorkoutTracker.Api.Controllers;
 [Produces("application/json")]
 public class ActivitiesController : ControllerBase
 {
-    // 24 часа в минутах
+    // Максимально допустимая суммарная длительность активностей за день (24 часа).
     private const int MaxMinutesPerDay = 1440;
 
     private readonly WorkoutDbContext _db;
 
+    /// <summary>
+    /// Создаёт контроллер.
+    /// </summary>
+    /// <param name="db">Контекст базы данных.</param>
     public ActivitiesController(WorkoutDbContext db)
     {
         _db = db;
@@ -49,7 +53,7 @@ public class ActivitiesController : ControllerBase
                 return BadRequest("Месяц должен быть в диапазоне 1..12.");
             }
 
-            // берём диапазоном дат, так фильтр отрабатывает на стороне БД
+            // Фильтр по диапазону дат отрабатывает на стороне базы данных.
             var start = new DateOnly(year.Value, month.Value, 1);
             var end = start.AddMonths(1);
             query = query.Where(a => a.Date >= start && a.Date < end);
@@ -126,7 +130,7 @@ public class ActivitiesController : ControllerBase
     [HttpPost]
     public async Task<ActionResult<ActivityDto>> Create(CreateActivityRequest request)
     {
-        // неактивное упражнение выбрать нельзя
+        // Неактивное упражнение выбрать нельзя.
         var exercise = await _db.Exercises.FirstOrDefaultAsync(e => e.Id == request.ExerciseId);
         if (exercise is null)
         {
@@ -137,7 +141,7 @@ public class ActivitiesController : ControllerBase
             return BadRequest("Нельзя выбрать неактивное упражнение.");
         }
 
-        // суммарно за день не больше 1440 минут
+        // Суммарная длительность за день не должна превышать лимит.
         var dayTotal = await GetDayTotalMinutesAsync(request.Date);
         if (dayTotal + request.Minutes > MaxMinutesPerDay)
         {
@@ -183,13 +187,13 @@ public class ActivitiesController : ControllerBase
 
         var isExerciseChanged = request.ExerciseId != activity.ExerciseId;
 
-        // если упражнение стало неактивным, менять его у активности уже нельзя
+        // Если упражнение стало неактивным, менять его у этой активности нельзя.
         if (isExerciseChanged && activity.Exercise is not null && !activity.Exercise.IsActive)
         {
             return BadRequest("Упражнение стало неактивным — менять его для этой активности нельзя.");
         }
 
-        // новое упражнение тоже должно быть активным
+        // Новое упражнение тоже должно быть активным.
         if (isExerciseChanged)
         {
             var newExercise = await _db.Exercises.FirstOrDefaultAsync(e => e.Id == request.ExerciseId);
@@ -203,7 +207,7 @@ public class ActivitiesController : ControllerBase
             }
         }
 
-        // саму запись из суммы исключаем, иначе её минуты посчитаются дважды
+        // Сама запись исключается из суммы, иначе её минуты будут учтены дважды.
         var dayTotal = await GetDayTotalMinutesAsync(request.Date, excludeActivityId: id);
         if (dayTotal + request.Minutes > MaxMinutesPerDay)
         {
@@ -249,7 +253,7 @@ public class ActivitiesController : ControllerBase
             query = query.Where(a => a.Id != excludeActivityId.Value);
         }
 
-        // int?, иначе Sum по пустой выборке падает
+        // Приведение к int? нужно, чтобы Sum по пустой выборке вернул null вместо исключения.
         return await query.SumAsync(a => (int?)a.Minutes) ?? 0;
     }
 }

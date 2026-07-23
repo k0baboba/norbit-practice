@@ -1,15 +1,16 @@
 using System.Text;
+using System.Xml;
 using HttpTasks;
 
 Console.OutputEncoding = Encoding.UTF8;
 
-// нужно для windows-1251, в которой отвечает ЦБ
+// Провайдер кодовых страниц нужен для windows-1251, в которой отвечает Банк России.
 Encoding.RegisterProvider(CodePagesEncodingProvider.Instance);
 
 using var httpClient = new HttpClient { Timeout = TimeSpan.FromSeconds(30) };
 httpClient.DefaultRequestHeaders.Add("User-Agent", "NorbitPractice/1.0");
 
-Console.WriteLine("Задание 1. Курсы валют ЦБ РФ");
+Console.WriteLine("Задание 1. Курсы валют Банка России");
 
 try
 {
@@ -20,18 +21,26 @@ try
     Console.WriteLine($"Получено валют: {rates.Count}");
     Console.WriteLine($"Курсы на {date:dd.MM.yyyy}:");
 
-    foreach (var rate in rates.Where(r => r.CharCode is "USD" or "EUR" or "CNY" or "GBP"))
+    foreach (var rate in rates.Where(item => item.CharCode is "USD" or "EUR" or "CNY" or "GBP"))
     {
         Console.WriteLine($"  {rate.CharCode} — {rate.Name}: {rate.Value} руб. за {rate.Nominal}");
     }
 }
-catch (Exception ex)
+catch (HttpRequestException ex)
 {
-    Console.WriteLine($"Не удалось получить курсы валют: {ex.Message}");
+    Console.WriteLine($"Не удалось обратиться к сервису Банка России: {ex.Message}");
+}
+catch (TaskCanceledException)
+{
+    Console.WriteLine("Сервис Банка России не ответил за отведённое время.");
+}
+catch (XmlException ex)
+{
+    Console.WriteLine($"Не удалось разобрать XML с курсами валют: {ex.Message}");
 }
 
 Console.WriteLine();
-Console.WriteLine("Задание 2. Пользователи dummy.restapiexample.com");
+Console.WriteLine("Задание 2. Пользователи сервиса dummy.restapiexample.com");
 
 var employeesClient = new EmployeesClient(httpClient);
 
@@ -44,11 +53,16 @@ try
     var employees = await employeesClient.GetEmployeesAsync();
     Console.WriteLine($"Ответ: {Shorten(employees)}");
 }
-catch (Exception ex)
+catch (HttpRequestException ex)
 {
-    Console.WriteLine($"Ошибка при обращении к API: {ex.Message}");
+    Console.WriteLine($"Не удалось обратиться к сервису пользователей: {ex.Message}");
+}
+catch (TaskCanceledException)
+{
+    Console.WriteLine("Сервис пользователей не ответил за отведённое время.");
 }
 
+// Длинные ответы сервисов обрезаются, чтобы вывод оставался читаемым.
 static string Shorten(string text, int maxLength = 600)
 {
     text = text.Trim();

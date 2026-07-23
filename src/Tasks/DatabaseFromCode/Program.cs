@@ -4,7 +4,7 @@ using Microsoft.Extensions.Configuration;
 
 Console.OutputEncoding = Encoding.UTF8;
 
-// адрес сервера и имя базы берём из appsettings.json
+// Адрес сервера СУБД и имя базы берутся из конфига приложения.
 var configuration = new ConfigurationBuilder()
     .SetBasePath(AppContext.BaseDirectory)
     .AddJsonFile("appsettings.json", optional: false)
@@ -27,7 +27,7 @@ foreach (var genre in ado.ReadAll())
 }
 
 var adoId = ado.Create("Симулятор");
-Console.WriteLine($"Create: добавлен жанр с Id = {adoId}");
+Console.WriteLine($"Create: добавлен жанр с идентификатором {adoId}");
 Console.WriteLine($"Read: {ado.ReadById(adoId)}");
 
 ado.Update(adoId, "Гоночный симулятор");
@@ -42,7 +42,7 @@ Console.WriteLine("CRUD через Entity Framework Core");
 var ef = new EfGenreRepository(connectionString);
 
 var efId = ef.Create("Хоррор");
-Console.WriteLine($"Create: добавлен жанр с Id = {efId}");
+Console.WriteLine($"Create: добавлен жанр с идентификатором {efId}");
 Console.WriteLine($"Read: {ef.ReadById(efId)}");
 
 ef.Update(efId, "Психологический хоррор");
